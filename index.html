@@ -248,6 +248,10 @@ form{background:var(--surface);border:1px solid var(--line);border-radius:24px;p
 .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent-text);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent-text) 18%,transparent)}
 .field .err{font-size:.82rem;color:var(--accent-text);min-height:0}
 .field.bad input,.field.bad textarea{border-color:var(--accent-text)}
+.consent label{display:flex;gap:10px;align-items:flex-start;font-weight:400;cursor:pointer}
+.field.consent input{width:20px;height:20px;min-height:0;flex:none;margin-top:2px;padding:0;accent-color:var(--red)}
+.consent a{color:var(--accent-text)}
+.f-bot a{color:inherit}
 .form-foot{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
 .form-foot p{font-size:.84rem;color:var(--muted);max-width:42ch}
 .status{grid-column:1/-1;border-radius:14px;padding:14px 16px;background:var(--bg-2);border-left:4px solid var(--accent-text);font-size:.95rem}
@@ -561,7 +565,8 @@ footer a:hover{color:#fff;text-decoration:underline}
           <li><span class="ico"><svg aria-hidden="true"><use href="#i-pin"/></svg></span><span><small>Adresse</small><strong>421, Bd Abdelmoumen, Résidence Ryad Abdelmoumen, Imm. B, 4ᵉ étage, N°17, Casablanca</strong></span></li>
         </ul>
       </div>
-      <form id="form" class="rv" novalidate>
+      <form id="form" class="rv" action="https://formsubmit.co/contact@selectconseil.com" method="POST" novalidate>
+        <input type="hidden" name="_subject" value="Nouvelle demande site web"><input type="hidden" name="_template" value="table"><input type="hidden" name="_next" value="https://selectconseil.com/?envoye=1#contact">
         <div class="field"><label for="f-name">Nom complet <span class="req">*</span></label><input id="f-name" name="name" autocomplete="name" required><span class="err" id="e-name"></span></div>
         <div class="field"><label for="f-company">Entreprise</label><input id="f-company" name="company" autocomplete="organization"></div>
         <div class="field"><label for="f-email">Email <span class="req">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required><span class="err" id="e-email"></span></div>
@@ -572,6 +577,7 @@ footer a:hover{color:#fff;text-decoration:underline}
           </select>
         </div>
         <div class="field full"><label for="f-msg">Message <span class="req">*</span></label><textarea id="f-msg" name="message" required></textarea><span class="err" id="e-msg"></span></div>
+        <div class="field full consent"><label for="f-consent"><input type="checkbox" id="f-consent" name="consent" value="oui" required><span>J’accepte que Select Conseil utilise ces informations pour répondre à ma demande. <a href="confidentialite.html">Données personnelles</a> <span class="req">*</span></span></label><span class="err" id="e-consent"></span></div>
         <div class="hp" aria-hidden="true"><label for="f-hp">Ne pas remplir</label><input id="f-hp" name="_honey" tabindex="-1" autocomplete="off"></div>
         <div class="form-foot">
           <p>Vos informations servent uniquement à répondre à votre demande.</p>
@@ -593,7 +599,7 @@ footer a:hover{color:#fff;text-decoration:underline}
     <div><h4>Expertises</h4><ul><li><a href="#expertises" data-tab="0">Comptabilité</a></li><li><a href="#expertises" data-tab="1">Fiscalité</a></li><li><a href="#expertises" data-tab="2">Juridique</a></li><li><a href="#expertises" data-tab="3">Management</a></li><li><a href="#expertises" data-tab="4">Ressources humaines</a></li></ul></div>
     <div><h4>Contact</h4><ul><li>05 22 86 17 61</li><li>contact@selectconseil.com</li><li>421, Bd Abdelmoumen, N°17, Casablanca</li></ul></div>
   </div>
-  <div class="wrap f-bot"><span>© <span id="yr">2026</span> Select Conseil. Tous droits réservés.</span><span>Photos &amp; vidéos : Pexels</span></div>
+  <div class="wrap f-bot"><span>© <span id="yr">2026</span> Select Conseil. Tous droits réservés.</span><a href="confidentialite.html">Données personnelles</a><span>Photos &amp; vidéos : Pexels</span></div>
 </footer>
 
 <button class="totop" id="totop" type="button" aria-label="Revenir en haut"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
@@ -722,6 +728,7 @@ footer a:hover{color:#fff;text-decoration:underline}
 
   var f=d.getElementById('form'), status=d.getElementById('status'), send=d.getElementById('send');
   function setErr(id,fieldId,msg){var e=d.getElementById(id);e.textContent=msg||'';d.getElementById(fieldId).closest('.field').classList.toggle('bad',!!msg);d.getElementById(fieldId).setAttribute('aria-invalid',!!msg);if(msg)d.getElementById(fieldId).setAttribute('aria-describedby',id);}
+  if(/[?&]envoye=1(&|$)/.test(location.search)){status.hidden=false;status.textContent='Merci, votre demande a bien été envoyée. Le cabinet vous répondra rapidement.';history.replaceState(null,'',location.pathname+location.hash)}
   f.addEventListener('submit',function(e){
     e.preventDefault();
     var el=f.elements, name=el['name'].value.trim(), email=el['email'].value.trim(), text=el['message'].value.trim();
@@ -729,16 +736,14 @@ footer a:hover{color:#fff;text-decoration:underline}
     setErr('e-name','f-name',name?'':'Indiquez votre nom.');
     setErr('e-email','f-email',!email?'Indiquez votre email.':(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?'':'Cette adresse email semble incomplète.'));
     setErr('e-msg','f-msg',text?'':'Écrivez votre message.');
+    setErr('e-consent','f-consent',el['consent'].checked?'':'Cochez cette case pour envoyer votre demande.');
     var firstBad=f.querySelector('[aria-invalid="true"]'); if(firstBad){firstBad.focus();return}
     send.disabled=true; status.hidden=false; status.textContent='Envoi en cours…';
-    fetch('https://formsubmit.co/ajax/'+CONTACT_EMAIL,{
-      method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body:JSON.stringify({_subject:'Nouvelle demande site web – '+el['topic'].value,_template:'table',_replyto:email,_captcha:'false',
-        'Nom':name,'Entreprise':el['company'].value.trim(),'Email':email,'Téléphone':el['phone'].value.trim(),'Demande':el['topic'].value,'Message':text})
-    }).then(function(r){return r.json().then(function(x){if(!r.ok||String(x.success)==='false')throw new Error(x.message||'Erreur')})})
-    .then(function(){status.textContent='Merci '+name+', votre demande a bien été envoyée. Le cabinet vous répondra rapidement.';f.reset()})
-    .catch(function(){status.textContent='L’envoi n’a pas abouti. Appelez-nous au 05 22 86 17 61 ou écrivez à '+CONTACT_EMAIL+'.'})
-    .finally(function(){send.disabled=false});
+    // Envoi classique (sans AJAX) : FormSubmit affiche son contrôle anti-robot, puis renvoie sur _next.
+    el['_subject'].value='Nouvelle demande site web – '+el['topic'].value;
+    f.action='https://formsubmit.co/'+CONTACT_EMAIL;
+    window.addEventListener('pageshow',function(){send.disabled=false;status.hidden=true},{once:true});
+    f.submit();
   });
 
   onScroll();
